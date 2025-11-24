@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Aruy - Nền tảng lớp học</title>
+<style>
+    /* Reset cơ bản */
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+    body { background:#f5f7ff; }
+
+    /* Sidebar */
+    #sidebar { width:220px; background:#4c6ef5; position:fixed; top:0; left:0; bottom:0; color:white; padding-top:20px; display:flex; flex-direction:column; }
+    #sidebar h2 { text-align:center; margin-bottom:30px; font-size:22px; }
+    #sidebar a { color:white; text-decoration:none; padding:12px 20px; display:block; margin:5px 0; border-radius:6px; cursor:pointer; }
+    #sidebar a:hover { background:#3b5bdb; }
+
+    /* Main content */
+    #main { margin-left:220px; padding:30px; min-height:100vh; }
+
+    /* Dashboard */
+    #dashboard h2 { margin-bottom:20px; }
+    .class-card { background:white; padding:20px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; }
+    .class-card button { padding:8px 12px; border:none; border-radius:6px; background:#4c6ef5; color:white; cursor:pointer; }
+    .class-card button:hover { background:#3b5bdb; }
+
+    /* Buttons */
+    .btn { padding:12px 20px; border:none; border-radius:8px; background:#4c6ef5; color:white; cursor:pointer; font-size:16px; }
+    .btn:hover { background:#3b5bdb; }
+
+    /* Modals */
+    .modal { display:none; position:fixed; z-index:100; left:0; top:0; width:100%; height:100%; overflow:auto; background:rgba(0,0,0,0.5); }
+    .modal-content { background:white; margin:10% auto; padding:20px; border-radius:12px; width:90%; max-width:400px; text-align:center; }
+    .modal input { width:90%; padding:10px; margin:10px 0; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <h2>Aruy</h2>
+    <a onclick="showHome()">🏠 Trang chủ</a>
+    <a onclick="showDashboard()">📚 Dashboard</a>
+    <a onclick="logout()">🚪 Đăng xuất</a>
+</div>
+
+<!-- Main content -->
+<div id="main">
+
+    <!-- Trang chủ -->
+    <div id="home">
+        <h2>🌟 Chào mừng đến Aruy!</h2>
+        <p>Nền tảng quản lý lớp học trực tuyến.</p>
+        <button class="btn" onclick="showLoginModal()">Bắt đầu</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" style="display:none;">
+        <h2>Dashboard giáo viên</h2>
+        <p>Xin chào, <span id="teacherName"></span>!</p>
+        <h3>Danh sách lớp học</h3>
+        <div id="classList">
+            <div class="class-card"><span>Lớp 4A</span><button>Chi tiết</button></div>
+            <div class="class-card"><span>Lớp 5B</span><button>Chi tiết</button></div>
+            <div class="class-card"><span>Lớp 3C</span><button>Chi tiết</button></div>
+        </div>
+        <button class="btn" onclick="addClass()">➕ Tạo lớp học mới</button>
+    </div>
+
+</div>
+
+<!-- Modal đăng nhập -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h2>Đăng nhập</h2>
+        <input type="text" id="loginUser" placeholder="Tên đăng nhập">
+        <input type="password" id="loginPass" placeholder="Mật khẩu">
+        <button class="btn" onclick="login()">Đăng nhập</button>
+        <p><a onclick="showRegisterModal()">Chưa có tài khoản? Đăng ký</a></p>
+        <p><a onclick="closeLoginModal()">Đóng</a></p>
+    </div>
+</div>
+
+<!-- Modal đăng ký -->
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <h2>Đăng ký tài khoản</h2>
+        <input type="text" id="regUser" placeholder="Tên đăng nhập">
+        <input type="password" id="regPass" placeholder="Mật khẩu">
+        <button class="btn" onclick="register()">Đăng ký</button>
+        <p><a onclick="closeRegisterModal()">⬅ Quay lại đăng nhập</a></p>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+
+function showHome() {
+    document.getElementById("home").style.display = "block";
+    document.getElementById("dashboard").style.display = "none";
+}
+
+function showDashboard() {
+    if(!currentUser) { alert("Vui lòng đăng nhập trước!"); showLoginModal(); return; }
+    document.getElementById("home").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("teacherName").textContent = currentUser;
+}
+
+function showLoginModal() { document.getElementById("loginModal").style.display = "block"; }
+function closeLoginModal() { document.getElementById("loginModal").style.display = "none"; }
+function showRegisterModal() { closeLoginModal(); document.getElementById("registerModal").style.display = "block"; }
+function closeRegisterModal() { document.getElementById("registerModal").style.display = "none"; }
+
+function register() {
+    let user = document.getElementById("regUser").value;
+    let pass = document.getElementById("regPass").value;
+    if(user=="" || pass=="") { alert("Vui lòng nhập đầy đủ thông tin!"); return; }
+    localStorage.setItem("aruy_user", user);
+    localStorage.setItem("aruy_pass", pass);
+    alert("Đăng ký thành công! Hãy đăng nhập.");
+    closeRegisterModal(); showLoginModal();
+}
+
+function login() {
+    let user = document.getElementById("loginUser").value;
+    let pass = document.getElementById("loginPass").value;
+    let savedUser = localStorage.getItem("aruy_user");
+    let savedPass = localStorage.getItem("aruy_pass");
+    if((user=="admin" && pass=="123456") || (user==savedUser && pass==savedPass)) {
+        currentUser = user;
+        alert("Đăng nhập thành công!");
+        closeLoginModal();
+        showDashboard();
+    } else { alert("Sai tài khoản hoặc mật khẩu!"); }
+}
+
+function logout() {
+    currentUser = null;
+    alert("Đăng xuất thành công!");
+    showHome();
+}
+
+function addClass() {
+    let className = prompt("Nhập tên lớp mới:");
+    if(className) {
+        let card = document.createElement("div");
+        card.className="class-card";
+        card.innerHTML=`<span>${className}</span><button>Chi tiết</button>`;
+        document.getElementById("classList").appendChild(card);
+    }
+}
+</script>
+
+</body>
+</html>
